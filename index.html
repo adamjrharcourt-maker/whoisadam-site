@@ -33,6 +33,11 @@
   sup{font-size:.6em}
   .badge{display:inline-block;margin:0 0 14px;padding:8px 16px;border-radius:999px;background:#e6c27a;color:#120e08;font:700 13px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 24px rgba(230,194,122,.35)}
   .go{display:block;padding:18px 22px;text-decoration:none;font:700 17px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;background:linear-gradient(180deg,#f0d28e,#d9b264);color:#100c06;border-radius:12px;box-shadow:0 8px 24px rgba(217,178,100,.25)}
+  .coach{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:16px 18px;border:1px solid rgba(201,164,92,.55);border-radius:12px;color:var(--ink);text-decoration:none;text-align:left}
+  .coach span{font-size:13px;color:var(--muted)}
+  .coach b{display:block;font-size:16px;font-weight:700;color:var(--gold);margin-top:2px}
+  .coach i{font-style:normal;font-size:22px;color:var(--gold)}
+  .coach:hover{background:rgba(201,164,92,.08)}
   .links{display:flex;gap:12px}
   .links a{flex:1;padding:14px 10px;border:1px solid rgba(239,230,214,.18);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
   .links a:hover,.go:hover{opacity:.9}
@@ -60,6 +65,8 @@
     <a class="go" href="/quiz/">Find my limiting belief</a>
     <p class="under">No card, no catch. Your personal map lands in your inbox: the belief, why it isn't true, and your next step.</p>
   </div>
+
+  <a class="coach" href="/coaching/"><div><span>Already took the quiz?</span><b>Work with me one to one</b></div><i aria-hidden="true">&rarr;</i></a>
 
   <div class="links">
     <a href="https://www.youtube.com/@adamjharcourt" rel="noopener">YouTube</a>
