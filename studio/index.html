@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Studio · Adam Harcourt</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--bg:#0b0907;--panel:#15110c;--ink:#efe6d6;--soft:#a3998a;--gold:#d9b264;--line:rgba(239,230,214,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+button{font:700 16px/1 Inter,system-ui,sans-serif;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gold{background:linear-gradient(180deg,#f0d28e,#d9b264);color:#100c06;border:0}
+.wrap{max-width:640px;margin:0 auto;padding:32px 20px 48px}
+h1{font:600 34px/1.1 'Bodoni Moda',Georgia,serif;margin:0 0 6px}
+.lead{color:var(--soft);margin:0 0 22px}
+h2{font:700 13px/1 Inter,sans-serif;color:var(--gold);margin:24px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-size:15px}
+.chip input,.opt input{accent-color:#d9b264;width:18px;height:18px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.row label{color:var(--soft);font-size:15px}
+input[type=number],input[type=password]{width:90px;font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+input[type=password]{width:100%;max-width:280px}
+.how{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel);color:var(--soft);font-size:15px}
+.how b{color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+.err{color:#f0a37a}
+#startBtn{width:100%;min-height:58px;font-size:18px;margin-top:24px}
+#session{position:fixed;inset:0;display:none;flex-direction:column}
+#session.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;gap:12px}
+#dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:8px;vertical-align:middle}
+#dot.live{background:#6fcf7f}#dot.think{background:var(--gold)}
+#card{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 6vw}
+.tag{color:var(--soft);font-size:14px;margin:0 0 12px}
+#q{font:600 clamp(26px,4.6vw,50px)/1.12 'Bodoni Moda',Georgia,serif;margin:0;text-wrap:balance;transition:opacity .6s}
+#q.dim{opacity:.35}
+#fu{margin:28px 0 0;color:var(--gold);font:600 clamp(26px,4.2vw,46px)/1.2 'Bodoni Moda',Georgia,serif;min-height:1.3em;opacity:0;transition:opacity .9s;text-wrap:balance}
+#fu.on{opacity:1}
+#live{color:var(--soft);font-size:15px;margin-top:26px;min-height:1.5em;max-width:60ch;opacity:.6}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px 22px;justify-content:center}
+.bar button{flex:1 1 120px;max-width:190px}
+.keys{text-align:center;color:var(--soft);font-size:13px;padding-bottom:14px}
+#flash{position:fixed;inset:0;background:#fff;display:none;z-index:9}
+#done{display:none}#done.on{display:block}
+#log{white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;max-height:60vh;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="wrap" id="lock" hidden>
+  <h1>Studio</h1>
+  <p class="lead">Enter your studio passcode.</p>
+  <div class="row"><input type="password" id="pass" autocomplete="current-password" aria-label="Passcode"><button class="gold" id="passBtn">Open</button></div>
+  <p class="note err" id="passErr" role="alert"></p>
+</section>
+
+<section class="wrap" id="setup" hidden>
+  <h1>Studio</h1>
+  <p class="lead">Talk. Pause. A follow-up appears. Nothing speaks.</p>
+  <div class="how"><b>How it works:</b> start your camera, then press Start. The screen flashes white with a beep: that's the sync point for the edit. Answer the question on screen. When you pause after a proper answer, a follow-up on what you just said fades in. After three follow-ups it moves to the next topic by itself.</div>
+
+  <h2>Topics</h2>
+  <div class="chips" id="groups"></div>
+
+  <h2>Timing</h2>
+  <div class="row"><input id="pause" type="number" min="2" max="15" step="0.5" value="4"><label for="pause">seconds of silence before a follow-up</label></div>
+  <div class="row"><input id="minw" type="number" min="10" max="200" value="35"><label for="minw">words you must say first</label></div>
+  <div class="row"><input id="perTopic" type="number" min="0" max="8" value="3"><label for="perTopic">follow-ups before the next topic</label></div>
+  <label class="row opt"><input type="checkbox" id="showLive"> <span style="color:var(--soft);font-size:15px">Show my words on screen as I talk (helps you check it's listening)</span></label>
+
+  <button class="gold" id="startBtn">Start</button>
+  <p class="note" id="setupNote">Use Chrome. It will ask to use your microphone once.</p>
+</section>
+
+<section id="session" aria-live="polite">
+  <div class="top"><span><span id="dot"></span><span id="state">Listening</span></span><span id="prog"></span><span id="clock">00:00:00</span></div>
+  <div id="card"><p class="tag" id="tag"></p><p id="q"></p><p id="fu"></p><p id="live"></p></div>
+  <div class="bar">
+    <button id="askBtn">Ask me now</button>
+    <button id="nextBtn" class="gold">Next topic</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="endBtn">End</button>
+  </div>
+  <p class="keys">Space: ask now · → next topic · P pause · Esc end</p>
+</section>
+<div id="flash"></div>
+
+<section class="wrap" id="done">
+  <h1>Nice work.</h1>
+  <p class="lead">Times count from the white flash. Download or copy this and send it with the footage.</p>
+  <div class="row"><button class="gold" id="dlBtn">Download</button><button id="copyBtn">Copy</button><button id="againBtn">New session</button></div>
+  <p class="note" id="copied"></p>
+  <div id="log"></div>
+</section>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbxwY9-9KElj3Wlyvuth6kWkjxat20XVfieKkYj0Lw_cMhlNXjgEYgXJSd_oLSYwnPuOlA/exec';
+let BANK={};
+const SPARE=["Give me a real example of that.","What does that look like on an ordinary day?","What's the mistake most people make there?","But what if I've already tried that?","Say that in one sentence."];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pass=store.get('studio_k','');
+let used=store.get('studio_used',[]);
+const renderGroups=()=>{$('groups').innerHTML=Object.entries(BANK).map(([k,[n]])=>`<label class="chip"><input type="checkbox" value="${esc(k)}" checked> ${esc(n)}</label>`).join('')};
+['pause','minw','perTopic'].forEach(id=>{const v=store.get('studio_'+id,null);if(v!==null)$(id).value=v});
+$('showLive').checked=store.get('studio_live',false);
+
+function show(id){['lock','setup'].forEach(x=>$(x).hidden=x!==id)}
+show('lock');
+async function unlock(){
+  $('passErr').textContent='Opening…';
+  try{const r=await api({check:true});
+    if(r.ok&&r.bank){BANK=r.bank;store.set('studio_k',pass);$('passErr').textContent='';renderGroups();show('setup');return}
+    if(r.error==='locked'){store.set('studio_k','');$('passErr').textContent='That passcode is not right.';return}
+  }catch(e){}
+  $('passErr').textContent='Could not reach the studio. Try again.';
+}
+
+async function api(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'interview',k:pass},body))});
+  return r.json();
+}
+$('passBtn').onclick=()=>{pass=$('pass').value.trim();if(pass)unlock()};
+if(pass)unlock();
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('passBtn').click()};
+
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return [s/3600|0,(s/60|0)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const shuffle=a=>{for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+
+let topics=[],ti=0,t0=0,log=[],clock=null,tick=null,rec=null,running=false,paused=false;
+let finalText='',interim='',sinceQ='',lastHeard=0,asking=false,fuCount=0,fuAsked=[];
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+
+function setState(txt,cls){$('state').textContent=txt;$('dot').className=cls||''}
+function mark(line){log.push(`${fmt(Date.now()-t0)}  ${line}`)}
+
+function showTopic(){
+  const it=topics[ti];
+  $('tag').textContent=it.tag;$('q').textContent=it.q;$('q').classList.remove('dim');
+  $('fu').classList.remove('on');$('fu').textContent='';
+  $('prog').textContent=`Topic ${ti+1} / ${topics.length}`;
+  sinceQ='';fuCount=0;fuAsked=[];
+  mark(`TOPIC ${ti+1}: ${it.q}`);
+  if(!used.includes(it.q)){used.push(it.q);store.set('studio_used',used)}
+}
+function nextTopic(){if(ti<topics.length-1){ti++;showTopic()}else end()}
+
+async function ask(force){
+  if(asking||paused)return;
+  const per=+$('perTopic').value;
+  if(!force&&fuCount>=per){nextTopic();return}
+  asking=true;setState('Thinking','think');
+  const said=sinceQ.trim(),ctx=(finalText.slice(-2500));
+  let q='',wait=false;
+  try{
+    const r=await api({topic:topics[ti].q,said:said.slice(-1500),context:ctx,asked:fuAsked});
+    if(r.ok){q=r.question;wait=!!r.wait}
+  }catch(e){}
+  if(!q&&!wait)q=SPARE.find(s=>!fuAsked.includes(s))||SPARE[0];
+  asking=false;setState(paused?'Paused':'Listening',paused?'':'live');
+  if(wait&&!force){lastHeard=Date.now();return}
+  if(!q)return;
+  fuAsked.push(q);fuCount++;
+  $('fu').classList.remove('on');
+  setTimeout(()=>{$('fu').textContent=q;$('q').classList.add('dim');$('fu').classList.add('on')},250);
+  mark(`  follow-up: ${q}`);
+  sinceQ='';
+}
+
+function startRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('setupNote').innerHTML='<span class="err">This browser can\'t listen. Open this page in Chrome.</span>';return false}
+  rec=new SR();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{
+    interim='';
+    for(let k=e.resultIndex;k<e.results.length;k++){
+      const t=e.results[k][0].transcript;
+      if(e.results[k].isFinal){finalText+=t+' ';sinceQ+=t+' ';mark(`    "${t.trim()}"`)}else interim+=t;
+    }
+    lastHeard=Date.now();
+    if($('showLive').checked)$('live').textContent=(sinceQ+interim).trim().slice(-220);
+  };
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){setState('Microphone blocked: allow it in the address bar','');running=false}};
+  rec.onend=()=>{if(running&&!paused){try{rec.start()}catch(e){}}};
+  try{rec.start()}catch(e){}
+  return true;
+}
+
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1000;g.gain.value=.25;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
+
+function start(){
+  ['pause','minw','perTopic'].forEach(id=>store.set('studio_'+id,$(id).value));store.set('studio_live',$('showLive').checked);
+  const groups=[...document.querySelectorAll('#groups input:checked')].map(x=>x.value);
+  let pool=shuffle(groups.flatMap(g=>BANK[g][1].map(q=>({q,tag:BANK[g][0]}))));
+  pool.sort((a,b)=>used.includes(a.q)-used.includes(b.q));
+  if(!pool.length){$('setupNote').textContent='Pick at least one topic.';return}
+  topics=pool;ti=0;log=[];finalText='';
+  running=true;paused=false;
+  if(!startRec()){running=false;return}
+  $('flash').style.display='block';beep();t0=Date.now();
+  log.push('00:00:00  SYNC (white flash + beep)');
+  setTimeout(()=>{$('flash').style.display='none';$('setup').hidden=true;$('session').classList.add('on');setState('Listening','live');lastHeard=Date.now();showTopic()},1000);
+  clock=setInterval(()=>{$('clock').textContent=fmt(Date.now()-t0)},500);
+  tick=setInterval(()=>{
+    if(!running||paused||asking)return;
+    const quiet=(Date.now()-lastHeard)/1000;
+    if(quiet>=+$('pause').value&&!interim.trim()&&words(sinceQ)>=+$('minw').value)ask(false);
+  },300);
+}
+function togglePause(){
+  paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause';
+  if(paused){setState('Paused','');mark('PAUSED');try{rec.stop()}catch(e){}}
+  else{setState('Listening','live');mark('RESUMED');lastHeard=Date.now();try{rec.start()}catch(e){}}
+}
+function end(){
+  running=false;clearInterval(clock);clearInterval(tick);try{rec&&rec.stop()}catch(e){}
+  mark('END');
+  $('session').classList.remove('on');$('done').classList.add('on');$('log').textContent=log.join('\n');
+}
+$('startBtn').onclick=start;$('askBtn').onclick=()=>ask(true);$('nextBtn').onclick=nextTopic;$('pauseBtn').onclick=togglePause;$('endBtn').onclick=end;
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('log').textContent);$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Copy blocked: use Download.'}};
+$('dlBtn').onclick=()=>{const d=new Date(),n=`studio-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.txt`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download=n;a.click()};
+$('againBtn').onclick=()=>{$('done').classList.remove('on');show('setup')};
+document.addEventListener('keydown',e=>{if(!$('session').classList.contains('on'))return;
+  if(e.key===' '){e.preventDefault();ask(true)}
+  else if(e.key==='ArrowRight'){e.preventDefault();nextTopic()}
+  else if(e.key==='p'||e.key==='P')togglePause();
+  else if(e.key==='Escape')end();});
+}
+</script>
+</body>
+</html>
