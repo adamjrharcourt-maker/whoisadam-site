@@ -76,7 +76,7 @@
     <h3>One-to-one session</h3>
     <ul class="stack">
       <li><span>60-minute video call with me<small>One to one, online, booked around you</small></span><b>$228</b></li>
-      <li><span>Your Session Report after each call<small>A written action plan in your inbox within 48 hours</small></span><b>Free</b></li>
+      <li><span>Your Session Report after each call<small>Optional. A written action plan in your inbox within 48 hours. Choose it at checkout if you're happy for the call to be recorded.</small></span><b>Free</b></li>
     </ul>
     <a class="go" href="https://buy.stripe.com/14AcMY3nh2NYfBIbZreUU02">Book my session</a>
     <p class="under">This rate is only for my next 10 clients from YouTube and social media. After paying, I'll email you within 24 hours to book. Secure payment by Stripe.</p>
@@ -105,11 +105,12 @@
   <a class="go" href="https://buy.stripe.com/14AcMY3nh2NYfBIbZreUU02">Book my session</a>
   <p class="under">Questions first? Email <a href="mailto:adamjharcourt@gmail.com" style="color:var(--gold)">adamjharcourt@gmail.com</a></p>
 
-  <p class="small" style="margin-top:34px">This is mentorship, not therapy. I'm not a psychologist, therapist, doctor or licensed counsellor, and I hold no coaching qualification: you're paying for my time, my opinion and my own experience. It isn't medical, financial or legal advice, and no result is promised. I don't promote or condone witchcraft, magic or any occult practice. If you're struggling or in crisis, please speak to a doctor or a qualified professional. 18 and over only. <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
+  <p class="small" style="margin-top:34px">This is mentorship, not therapy. I'm not a psychologist, therapist, doctor or licensed counsellor, and I hold no coaching qualification: you're paying for my time, my opinion and my own experience. It isn't medical, financial or legal advice, and no result is promised. I don't promote or condone witchcraft, magic or any occult practice. If you're struggling or in crisis, please speak to a doctor or find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>. 18 and over only. <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
 </main>
 <script>
 (function(){
-  var q = new URLSearchParams(location.search);
+  var q = new URLSearchParams(location.hash.slice(1) || location.search);
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   if (!q.has('n')) return;
   var n = q.get('n') || '', b = q.get('b') || '', el = document.getElementById('note');
   var s = document.createElement('b');
