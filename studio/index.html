@@ -62,7 +62,7 @@ input[type=password]{width:100%;max-width:280px}
 <section class="wrap" id="setup" hidden>
   <h1>Studio</h1>
   <p class="lead">Talk. Pause. A follow-up appears. Nothing speaks.</p>
-  <div class="how"><b>How it works:</b> start your camera, then press Start. The screen flashes white with a beep: that's the sync point for the edit. Answer the question on screen. When you pause after a proper answer, a follow-up on what you just said fades in. After three follow-ups it moves to the next topic by itself.</div>
+  <div class="how"><b>How it works:</b> start your camera, then press Start. The screen flashes white with a beep: that's the sync point for the edit. Answer the question on screen. When you pause after a proper answer, a follow-up on what you just said fades in. After three follow-ups it moves on by itself, and every other topic it first shows a short call to action to say in your own words.</div>
 
   <h2>Topics</h2>
   <div class="chips" id="groups"></div>
@@ -150,7 +150,10 @@ function showTopic(){
   mark(`TOPIC ${ti+1}: ${it.q}`);
   if(!used.includes(it.q)){used.push(it.q);store.set('studio_used',used)}
 }
-function nextTopic(){if(ti<topics.length-1){ti++;showTopic()}else end()}
+const CTAS=["If that landed, drop your note in the comments.","Subscribe if you want more of this. Or don't.","Comment MAP and I'll send you your free Belief Map.","Take notes, and write the one line that hit you in the comments.","Like it if you needed to hear that today.","Send this to the one person who needs it."];
+let ctaShown=false,ctaN=0;
+function cta(){const c=CTAS[ctaN++%CTAS.length];$('tag').textContent='Call to action (say it your way, then pause)';$('q').textContent=c;$('q').classList.remove('dim');$('fu').classList.remove('on');$('fu').textContent='';mark('CTA: '+c);sinceQ='';fuCount=99;ctaShown=true}
+function nextTopic(){if(!ctaShown&&ti%2===0){cta();return}ctaShown=false;if(ti<topics.length-1){ti++;showTopic()}else end()}
 
 async function ask(force){
   if(asking||paused)return;
@@ -211,7 +214,7 @@ function start(){
   tick=setInterval(()=>{
     if(!running||paused||asking)return;
     const quiet=(Date.now()-lastHeard)/1000;
-    if(quiet>=+$('pause').value&&!interim.trim()&&words(sinceQ)>=+$('minw').value)ask(false);
+    if(quiet>=+$('pause').value&&!interim.trim()&&words(sinceQ)>=(ctaShown?6:+$('minw').value))ask(false);
   },300);
 }
 function togglePause(){
